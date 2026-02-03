@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema PDV - Armazém</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- No head do index.html, adicione após os outros estilos -->
+<link rel="stylesheet" href="dashboard.css">
+    <style>
+        /* Esconder a seção de estatísticas do menu lateral */
+.sidebar .resumo-vendas,
+.sidebar .dashboard-cards,
+.sidebar .card,
+.sidebar .stat-card,
+.sidebar [class*="dashboard"],
+.sidebar .variacao-vendas,
+.sidebar .variacao-faturamento,
+.sidebar .alerta-estoque,
+.sidebar .ticket-medio,
+.sidebar #ultimaAtualizacao {
+    display: none !important;
+}
+
+/* Mostrar apenas o footer original */
+.sidebar-footer {
+    display: block !important;
+}
+
+/* Manter apenas o texto "Sistema PDV v1.0" no footer */
+.sidebar-footer p {
+    display: block !important;
+}
+        /* Estilos básicos */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar fixa */
+        .sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 5px 0 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            background: linear-gradient(to right, #2c3e50, #34495e);
+            color: white;
+            text-align: center;
+            border-bottom: 3px solid #4CAF50;
+        }
+
+        .sidebar-header i {
+            font-size: 3rem;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .menu-items {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .menu-item {
+            padding: 18px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #495057;
+            text-decoration: none;
+            border-left: 4px solid transparent;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .menu-item:hover {
+            background: #f8f9fa;
+            color: #2c3e50;
+            border-left-color: #4CAF50;
+        }
+
+        .menu-item.active {
+            background: #4CAF50;
+            color: white;
+            border-left-color: #2c3e50;
+        }
+
+        .menu-item i {
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Conteúdo principal */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* Header do conteúdo */
+        .content-header {
+            background: white;
+            padding: 25px 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-info h1 {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+
+        .header-info p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .status-badge {
+            padding: 8px 15px;
+            background: #4CAF50;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-badge.offline {
+            background: #e74c3c;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-logout {
+            padding: 8px 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+            transition: background 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #c0392b;
+        }
+
+        /* Conteúdo */
+        #conteudo {
+            min-height: 500px;
+        }
+
+        /* Responsivo */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .content-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <i class="fas fa-store"></i>
+            <h2>PDV Armazém</h2>
+        </div>
+        
+        <div class="menu-items">
+            <a href="#dashboard" class="menu-item active" id="menu-dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#pdv" class="menu-item" id="menu-pdv">
+                <i class="fas fa-cash-register"></i>
+                <span>Ponto de Venda</span>
+            </a>
+            <a href="#produtos" class="menu-item" id="menu-produtos">
+                <i class="fas fa-boxes"></i>
+                <span>Produtos</span>
+            </a>
+            <a href="#relatorios" class="menu-item" id="menu-relatorios">
+                <i class="fas fa-chart-bar"></i>
+                <span>Relatórios</span>
+            </a>
+            <a href="#config" class="menu-item" id="menu-config">
+                <i class="fas fa-cog"></i>
+                <span>Configurações</span>
+            </a>
+        </div>
+        <!-- No conteúdo do dashboard, adicione IDs aos elementos -->
+<div class="dashboard-cards">
+    <div class="card">
+        <h3>Vendas Hoje</h3>
+        <div class="card-content">
+            <div class="valor-grande" id="vendasHoje">0</div>
+            <div class="variacao-vendas neutro">
+                <i class="fas fa-minus"></i> Sem vendas hoje
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>Faturamento</h3>
+        <div class="card-content">
+            <div class="valor-grande" id="faturamentoHoje">R$ 0,00</div>
+            <div class="variacao-faturamento neutro">
+                <i class="fas fa-minus"></i> Sem faturamento
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>Produtos em Estoque</h3>
+        <div class="card-content">
+            <div class="valor-grande" id="produtosEstoque">0</div>
+            <div class="alerta-estoque normal">
+                <i class="fas fa-check-circle"></i> Carregando...
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h3>Clientes Atendidos</h3>
+        <div class="card-content">
+            <div class="valor-grande" id="clientesAtendidos">0</div>
+            <div class="ticket-medio">
+                Ticket médio: R$ 0,00
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-info">
+    <p id="ultimaAtualizacao">Última atualização: --:--:--</p>
+</div>
+        
+        <div class="sidebar-footer">
+            <p><i class="fas fa-info-circle"></i> Sistema PDV v1.0</p>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal -->
+    <div class="main-content">
+        <div class="content-header">
+            <div class="header-info">
+                <h1 id="pageTitle">Dashboard</h1>
+                <p id="pageSubtitle">Sistema de Ponto de Venda para Armazém</p>
+            </div>
+            
+            <div class="header-status">
+                <div class="status-badge" id="statusConexao">
+                    <i class="fas fa-wifi"></i>
+                    <span>Online</span>
+                </div>
+                
+                <div class="user-info">
+                    <span id="dataHora">--/--/---- --:--:--</span>
+                    <button class="btn-logout" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sair
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Conteúdo Dinâmico -->
+        <div id="conteudo">
+            <!-- Conteúdo será carregado aqui -->
+            <div class="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Carregando sistema...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/pdv.js"></script>
+    <script src="js/dashboard-sync.js"></script>
+    <script>
+        // Sistema de navegação por hash
+        function navegarPara(hash) {
+            // Remover # se existir
+            const pagina = hash.replace('#', '');
+            
+            // Atualizar URL sem recarregar a página
+            history.pushState(null, null, `#${pagina}`);
+            
+            // Carregar a página
+            carregarPagina(pagina);
+        }
+
+        function carregarPagina(pagina) {
+            // Atualizar menu ativo
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            const menuItem = document.getElementById(`menu-${pagina}`);
+            if (menuItem) {
+                menuItem.classList.add('active');
+            }
+            
+           // Carregar conteúdo baseado na página
+switch(pagina) {
+    case 'dashboard':
+        carregarDashboard();
+        break;
+    case 'pdv':
+        // REMOVA ESTA LINHA:
+        // carregarPDV();
+        // Em vez disso, você pode redirecionar ou não fazer nada:
+        window.location.href = 'pdv.html'; // Redireciona para pdv.html
+        break;
+    case 'produtos':
+        carregarProdutos();
+        break;
+    case 'relatorios':
+        carregarRelatorios();
+        break;
+    case 'config':
+        carregarConfig();
+        break;
+    default:
+        carregarDashboard();
+}
+        }
+            
+         
+        // Configurar eventos de navegação
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar clique nos menus
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const href = this.getAttribute('href');
+                    if (href) {
+                        navegarPara(href);
+                    }
+                });
+            });
+
+            // Verificar hash inicial
+            const hashInicial = window.location.hash || '#dashboard';
+            navegarPara(hashInicial);
+
+            // Configurar popstate para navegação do browser
+            window.addEventListener('popstate', function() {
+                const hash = window.location.hash || '#dashboard';
+                carregarPagina(hash.replace('#', ''));
+            });
+        });
+
+        // Função logout
+        function logout() {
+            if (confirm('Deseja realmente sair do sistema?')) {
+                localStorage.removeItem('sessao_pdv');
+                window.location.reload();
+            }
+        }
+        // Código de backup SIMPLES para garantir atualização
+function atualizacaoSimplesDashboard() {
+    console.log('🔢 Atualização SIMPLES do dashboard...');
+    
+    // Carregar dados
+    const vendas = JSON.parse(localStorage.getItem('pdv_vendas') || '[]');
+    const produtos = JSON.parse(localStorage.getItem('pdv_produtos') || '[]');
+    
+    // Calcular vendas de hoje
+    const hoje = new Date().toISOString().split('T')[0];
+    const vendasHoje = vendas.filter(v => {
+        try {
+            const dataVenda = v.data || v.dataHora;
+            return dataVenda && dataVenda.includes(hoje);
+        } catch {
+            return false;
+        }
+    });
+    
+    const totalVendas = vendasHoje.length;
+    const totalFaturamento = vendasHoje.reduce((sum, v) => sum + (v.total || 0), 0);
+    const ticketMedio = totalVendas > 0 ? totalFaturamento / totalVendas : 0;
+    const baixoEstoque = produtos.filter(p => p && p.estoque < 10).length;
+    
+    console.log('📊 Resultado:', { totalVendas, totalFaturamento, ticketMedio, baixoEstoque });
+    
+    // Atualizar elementos específicos do dashboard .dashboard
+    const dashboard = document.querySelector('.dashboard');
+    if (dashboard) {
+        // Atualizar VENDAS HOJE
+        const vendasEl = document.getElementById('vendasHoje');
+        if (vendasEl) vendasEl.textContent = totalVendas;
+        
+        // Atualizar todos os stat-change
+        const statChanges = dashboard.querySelectorAll('.stat-change');
+        statChanges.forEach(el => {
+            const texto = el.textContent.trim();
+            
+            if (texto.includes('vs ontem')) {
+                if (totalVendas > 0 && el.parentElement?.textContent?.includes('Vendas')) {
+                    el.textContent = `+${totalVendas} vendas hoje`;
+                    el.style.color = '#4CAF50';
+                }
+                
+                if (totalFaturamento > 0 && el.parentElement?.textContent?.includes('Faturamento')) {
+                    el.textContent = `Faturamento: R$ ${totalFaturamento.toFixed(2)}`;
+                    el.style.color = '#4CAF50';
+                }
+            }
+            
+            if (texto.includes('baixo estoque')) {
+                el.textContent = `${baixoEstoque} com baixo estoque`;
+                el.style.color = baixoEstoque > 0 ? '#ff9800' : '#4CAF50';
+            }
+            
+            if (texto.includes('Ticket médio')) {
+                el.textContent = `Ticket médio: R$ ${ticketMedio.toFixed(2)}`;
+            }
+        });
+        
+        // Atualizar valores R$
+        const statValues = dashboard.querySelectorAll('.stat-value');
+        statValues.forEach(el => {
+            const texto = el.textContent.trim();
+            const parentText = el.parentElement?.textContent || '';
+            
+            if (texto === 'R$ 0,00' || texto === 'R$ 0.00' || texto === '0') {
+                if (parentText.includes('Faturamento')) {
+                    el.textContent = `R$ ${totalFaturamento.toFixed(2)}`;
+                }
+                if (parentText.includes('Produtos')) {
+                    el.textContent = produtos.length;
+                }
+                if (parentText.includes('Clientes')) {
+                    el.textContent = totalVendas;
+                }
+            }
+        });
+        
+        console.log('✅ Dashboard atualizado via método SIMPLES');
+    }
+}
+
+// Executar quando a página carregar
+setTimeout(atualizacaoSimplesDashboard, 2000);
+
+// Executar quando voltar do PDV
+window.addEventListener('pageshow', atualizacaoSimplesDashboard);
+window.addEventListener('focus', atualizacaoSimplesDashboard);
+
+// Executar a cada 3 segundos
+setInterval(atualizacaoSimplesDashboard, 3000);
+    </script>
+</body>
+</html>

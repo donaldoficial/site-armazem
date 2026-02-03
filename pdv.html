@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ponto de Venda - Armazém</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+        
+        .pdv-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+        
+        .pdv-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-size: 1.5rem;
+        }
+        
+        .btn-voltar {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+        
+        .btn-voltar:hover {
+            background: #5a6268;
+        }
+        
+        .pdv-container {
+            display: flex;
+            height: calc(100vh - 80px);
+            gap: 0;
+        }
+        
+        /* LADO ESQUERDO - BUSCA E CARRINHO */
+        .pdv-left {
+            width: 65%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            border-right: 2px solid #e0e0e0;
+        }
+        
+        /* BARRA DE BUSCA SUPERIOR */
+        .search-bar {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .search-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .search-input-group input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .search-input-group button {
+            padding: 15px 25px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .search-info {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+            text-align: center;
+        }
+        
+        /* CARRINHO PRINCIPAL - MAIOR E MAIS VISÍVEL */
+        .cart-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .cart-header {
+            padding: 15px 20px;
+            background: #2c3e50;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .cart-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cart-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-limpar {
+            padding: 8px 15px;
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .cart-items-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+        }
+        
+        .cart-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .cart-table thead {
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .cart-table th {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 2px solid #e0e0e0;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .cart-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+        
+        .cart-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .cart-table .produto-info {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .cart-table .qtd-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .cart-table .qtd-btn {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .cart-table .qtd-value {
+            min-width: 30px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .cart-table .preco {
+            color: #666;
+            font-weight: normal;
+        }
+        
+        .cart-table .total {
+            color: #27ae60;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .btn-remover {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        
+        /* RESUMO DO CARRINHO */
+        .cart-summary {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .summary-row.total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+        }
+        
+        /* DESCONTO (APARECE SÓ QUANDO CLICAR) */
+        .desconto-hidden {
+            display: none;
+        }
+        
+        .desconto-section {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .desconto-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .desconto-header h4 {
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-toggle-desconto {
+            padding: 8px 15px;
+            background: #f39c12;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .desconto-controles {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        #valorDesconto {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .btn-aplicar-desconto {
+            padding: 12px 20px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .tipo-desconto {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .tipo-desconto label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        
+        /* LADO DIREITO - PAGAMENTO */
+        .pdv-right {
+            width: 35%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .payment-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .payment-header {
+            padding: 20px;
+            background: #34495e;
+            color: white;
+        }
+        
+        .payment-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .payment-options {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .payment-btn {
+            padding: 20px 10px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .payment-btn:hover {
+            border-color: #3498db;
+        }
+        
+        .payment-btn.active {
+            border-color: #4CAF50;
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .payment-btn i {
+            font-size: 1.8rem;
+        }
+        
+        .payment-btn span {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        /* VALOR RECEBIDO (SÓ PARA DINHEIRO) */
+        .valor-recebido-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+            display: none;
+        }
+        
+        .valor-recebido-section.show {
+            display: block;
+        }
+        
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            font-weight: bold;
+            color: #333;
+            min-width: 120px;
+        }
+        
+        #valorRecebido {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: right;
+        }
+        
+        /* TROCO */
+        .troco-section {
+            padding: 20px;
+            background: white;
+            border-top: 2px solid #e0e0e0;
+            display: none;
+        }
+        
+        .troco-section.show {
+            display: block;
+        }
+        
+        .troco-info {
+            text-align: center;
+        }
+        
+        .troco-label {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .troco-valor {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #27ae60;
+        }
+        
+        /* BOTÃO FINALIZAR */
+        .btn-finalizar-container {
+            padding: 20px;
+            background: #f8f9fa;
+            border-top: 2px solid #e0e0e0;
+            margin-top: auto;
+        }
+        
+        .btn-finalizar {
+            width: 100%;
+            padding: 25px;
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+        
+        .btn-finalizar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-finalizar small {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        /* MENSAGENS */
+        .mensagem {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .mensagem.success {
+            background: #4CAF50;
+        }
+        
+        .mensagem.error {
+            background: #e74c3c;
+        }
+        
+        .mensagem.warning {
+            background: #f39c12;
+        }
+        
+        .mensagem.info {
+            background: #3498db;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* ESTADO VAZIO */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+        
+        .empty-state h3 {
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        /* SCAN ANIMATION */
+        .scan-animation {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 100;
+            display: none;
+        }
+        
+        .scan-animation.active {
+            display: block;
+            animation: scan 1s ease-in-out;
+        }
+        
+        @keyframes scan {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+        }
+        
+        .scan-animation i {
+            font-size: 5rem;
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <!-- CABEÇALHO -->
+    <div class="pdv-header">
+        <h2><i class="fas fa-store"></i> PDV ARMAGEM</h2>
+        <button class="btn-voltar" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i> Voltar ao Sistema
+        </button>
+    </div>
+    
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="pdv-container">
+        <!-- LADO ESQUERDO - BUSCA E CARRINHO -->
+        <div class="pdv-left">
+            <!-- BARRA DE BUSCA -->
+            <div class="search-bar">
+                <div class="search-input-group">
+                    <input type="text" 
+                           id="searchProductInput"
+                           placeholder="DIGITE O CÓDIGO DO PRODUTO..."
+                           autocomplete="off"
+                           autofocus>
+                    <button onclick="buscarProdutoPorCodigo()">
+                        <i class="fas fa-barcode"></i> BUSCAR
+                    </button>
+                </div>
+                <div class="search-info">
+                    <i class="fas fa-info-circle"></i> Pressione ENTER para buscar ou F2 para focar no campo
+                </div>
+            </div>
+            
+            <!-- CARRINHO (PRINCIPAL) -->
+            <div class="cart-container">
+                <div class="cart-header">
+                    <h3><i class="fas fa-shopping-cart"></i> PRODUTOS ADICIONADOS</h3>
+                    <div class="cart-controls">
+                        <span id="totalItens" style="color: white; font-weight: bold;">0 itens</span>
+                        <button class="btn-limpar" onclick="limparCarrinho()">
+                            <i class="fas fa-trash"></i> LIMPAR TUDO
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- LISTA DE PRODUTOS NO CARRINHO -->
+                <div class="cart-items-container" id="cartItemsContainer">
+                    <table class="cart-table" id="cartTable">
+                        <thead>
+                            <tr>
+                                <th width="40%">PRODUTO</th>
+                                <th width="15%">PREÇO</th>
+                                <th width="20%">QUANTIDADE</th>
+                                <th width="15%">TOTAL</th>
+                                <th width="10%">AÇÃO</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartTableBody">
+                            <!-- Produtos serão adicionados aqui -->
+                        </tbody>
+                    </table>
+                    
+                    <!-- ESTADO VAZIO -->
+                    <div id="emptyCartState" class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <h3>CARRINHO VAZIO</h3>
+                        <p>Digite o código do produto para adicionar itens</p>
+                    </div>
+                </div>
+                
+                <!-- RESUMO -->
+                <div class="cart-summary">
+                    <div class="summary-row">
+                        <span>SUBTOTAL:</span>
+                        <span id="subtotal">R$ 0,00</span>
+                    </div>
+                    <div class="summary-row" id="descontoRow" style="display: none;">
+                        <span style="color: #e74c3c;">DESCONTO:</span>
+                        <span style="color: #e74c3c;" id="desconto">- R$ 0,00</span>
+                    </div>
+                    <div class="summary-row total">
+                        <span>TOTAL A PAGAR:</span>
+                        <span id="totalVenda">R$ 0,00</span>
+                    </div>
+                </div>
+                
+                <!-- DESCONTO (OCULTO INICIALMENTE) -->
+                <div class="desconto-section" id="descontoSection" style="display: none;">
+                    <div class="desconto-header">
+                        <h4><i class="fas fa-percentage"></i> APLICAR DESCONTO</h4>
+                        <button class="btn-toggle-desconto" onclick="fecharDesconto()">
+                            <i class="fas fa-times"></i> FECHAR
+                        </button>
+                    </div>
+                    <div class="desconto-controles">
+                        <input type="number" 
+                               id="valorDesconto" 
+                               placeholder="Valor do desconto"
+                               step="0.01"
+                               min="0"
+                               value="0">
+                        <button class="btn-aplicar-desconto" onclick="aplicarDesconto()">
+                            <i class="fas fa-check"></i> APLICAR
+                        </button>
+                    </div>
+                    <div class="tipo-desconto">
+                        <label>
+                            <input type="radio" name="tipoDesconto" value="valor" checked>
+                            <span>VALOR (R$)</span>
+                        </label>
+                        <label>
+                            <input type="radio" name="tipoDesconto" value="percentual">
+                            <span>PERCENTUAL (%)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- LADO DIREITO - PAGAMENTO -->
+        <div class="pdv-right">
+            <div class="payment-container">
+                <div class="payment-header">
+                    <h3><i class="fas fa-credit-card"></i> FORMA DE PAGAMENTO</h3>
+                </div>
+                
+                <!-- BOTÕES DE PAGAMENTO -->
+                <div class="payment-options">
+                    <button class="payment-btn active" onclick="selecionarPagamento('dinheiro')">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>DINHEIRO</span>
+                    </button>
+                    <button class="payment-btn" onclick="selecionarPagamento('cartao')">
+                        <i class="fas fa-credit-card"></i>
+                        <span>CARTÃO</span>
+                    </button>
+                    <button class="payment-btn" onclick="selecionarPagamento('pix')">
+                        <i class="fas fa-qrcode"></i>
+                        <span>PIX</span>
+                    </button>
+                    <button class="payment-btn" onclick="selecionarPagamento('vale')">
+                        <i class="fas fa-ticket-alt"></i>
+                        <span>VALE</span>
+                    </button>
+                </div>
+                
+                <!-- BOTÃO PARA ABRIR DESCONTO -->
+                <div style="padding: 20px;">
+                    <button class="btn-toggle-desconto" onclick="abrirDesconto()" style="width: 100%; padding: 15px;">
+                        <i class="fas fa-percentage"></i> APLICAR DESCONTO
+                    </button>
+                </div>
+                
+                <!-- VALOR RECEBIDO (SÓ PARA DINHEIRO) -->
+                <div class="valor-recebido-section" id="valorRecebidoSection">
+                    <div class="input-group">
+                        <label>VALOR RECEBIDO:</label>
+                        <input type="number" 
+                               id="valorRecebido" 
+                               placeholder="0.00"
+                               step="0.01"
+                               min="0"
+                               oninput="calcularTroco()">
+                    </div>
+                </div>
+                
+                <!-- TROCO (SÓ PARA DINHEIRO) -->
+                <div class="troco-section" id="trocoSection">
+                    <div class="troco-info">
+                        <div class="troco-label">TROCO</div>
+                        <div class="troco-valor" id="troco">R$ 0,00</div>
+                    </div>
+                </div>
+                
+                <!-- BOTÃO FINALIZAR -->
+                <div class="btn-finalizar-container">
+                    <button class="btn-finalizar" onclick="finalizarVenda()" id="btnFinalizarVenda">
+                        <i class="fas fa-check-circle"></i>
+                        <span>FINALIZAR VENDA</span>
+                        <small id="totalFinalizar">R$ 0,00</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ANIMAÇÃO DE SCAN -->
+    <div class="scan-animation" id="scanAnimation">
+        <i class="fas fa-barcode"></i>
+    </div>
+
+    <script>
+        // VARIÁVEIS GLOBAIS
+        let carrinho = [];
+        let subtotal = 0;
+        let desconto = 0;
+        let total = 0;
+        let formaPagamento = 'dinheiro';
+        let valorRecebido = 0;
+        let troco = 0;
+        let produtos = [];
+        
+        // INICIALIZAR SISTEMA
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('PDV ARMAGEM iniciado');
+            carregarProdutos();
+            calcularTotais();
+            mostrarMensagem('PDV pronto! Digite o código do produto', 'info');
+            
+            // Focar no campo de busca
+            document.getElementById('searchProductInput').focus();
+            
+            // Configurar teclas de atalho
+            document.addEventListener('keydown', function(e) {
+                // F2 - Focar na busca
+                if (e.key === 'F2') {
+                    e.preventDefault();
+                    document.getElementById('searchProductInput').focus();
+                    document.getElementById('searchProductInput').select();
+                }
+                
+                // Enter na busca
+                if (e.key === 'Enter' && document.activeElement.id === 'searchProductInput') {
+                    buscarProdutoPorCodigo();
+                }
+                
+                // F9 - Finalizar venda
+                if (e.key === 'F9') {
+                    e.preventDefault();
+                    finalizarVenda();
+                }
+                
+                // ESC - Limpar busca
+                if (e.key === 'Escape') {
+                    document.getElementById('searchProductInput').value = '';
+                    document.getElementById('searchProductInput').focus();
+                }
+            });
+        });
+        
+        function carregarProdutos() {
+            try {
+                const produtosStorage = localStorage.getItem('pdv_produtos');
+                produtos = produtosStorage ? JSON.parse(produtosStorage) : [
+                    { id: 1, nome: "ARROZ 5KG TIO JOÃO", preco: 24.90, estoque: 50, codigo: "1001" },
+                    { id: 2, nome: "FEIJÃO CARIOCA 1KG", preco: 8.90, estoque: 30, codigo: "1002" },
+                    { id: 3, nome: "AÇÚCAR CRISTAL 1KG", preco: 4.50, estoque: 40, codigo: "1003" },
+                    { id: 4, nome: "ÓLEO DE SOJA 900ML", preco: 7.50, estoque: 25, codigo: "1004" },
+                    { id: 5, nome: "CAFÉ 500G PILÃO", preco: 18.90, estoque: 15, codigo: "1005" },
+                    { id: 6, nome: "LEITE INTEGRAL 1L", preco: 5.90, estoque: 60, codigo: "1006" },
+                    { id: 7, nome: "MACARRÃO ESPAGUETE 500G", preco: 3.50, estoque: 45, codigo: "1007" },
+                    { id: 8, nome: "SABÃO EM PÓ 1KG", preco: 12.90, estoque: 20, codigo: "1008" },
+                    { id: 9, nome: "DETERGENTE 500ML", preco: 2.90, estoque: 35, codigo: "1009" },
+                    { id: 10, nome: "SAL REFINADO 1KG", preco: 2.50, estoque: 50, codigo: "1010" }
+                ];
+                
+                console.log('Produtos carregados:', produtos.length);
+            } catch (error) {
+                console.error('Erro ao carregar produtos:', error);
+                produtos = [];
+            }
+        }
+        
+        function buscarProdutoPorCodigo() {
+            const codigo = document.getElementById('searchProductInput').value.trim();
+            
+            if (!codigo) {
+                mostrarMensagem('Digite um código!', 'warning');
+                return;
+            }
+            
+            // Mostrar animação de scan
+            mostrarScanAnimation();
+            
+            // Buscar produto pelo código
+            const produto = produtos.find(p => p.codigo == codigo);
+            
+            if (!produto) {
+                mostrarMensagem('Produto não encontrado!', 'error');
+                document.getElementById('searchProductInput').value = '';
+                document.getElementById('searchProductInput').focus();
+                return;
+            }
+            
+            if (produto.estoque <= 0) {
+                mostrarMensagem('PRODUTO ESGOTADO!', 'error');
+                document.getElementById('searchProductInput').value = '';
+                document.getElementById('searchProductInput').focus();
+                return;
+            }
+            
+            // Adicionar ao carrinho
+            adicionarAoCarrinho(produto.id, 1);
+            
+            // Limpar campo de busca
+            document.getElementById('searchProductInput').value = '';
+            document.getElementById('searchProductInput').focus();
+        }
+        
+        function mostrarScanAnimation() {
+            const scanEl = document.getElementById('scanAnimation');
+            scanEl.classList.add('active');
+            setTimeout(() => {
+                scanEl.classList.remove('active');
+            }, 1000);
+        }
+        
+        function adicionarAoCarrinho(produtoId, quantidade = 1) {
+            const produto = produtos.find(p => p.id == produtoId);
+            if (!produto) return;
+            
+            if (produto.estoque < quantidade) {
+                mostrarMensagem(`Estoque insuficiente! Disponível: ${produto.estoque}`, 'error');
+                return;
+            }
+            
+            const itemExistente = carrinho.find(item => item.id == produtoId);
+            
+            if (itemExistente) {
+                itemExistente.quantidade += quantidade;
+                itemExistente.total = itemExistente.quantidade * produto.preco;
+            } else {
+                carrinho.push({
+                    id: produto.id,
+                    codigo: produto.codigo,
+                    nome: produto.nome,
+                    preco: produto.preco,
+                    quantidade: quantidade,
+                    total: produto.preco * quantidade,
+                    estoque: produto.estoque
+                });
+            }
+            
+            atualizarCarrinho();
+            calcularTotais();
+            mostrarMensagem(`${produto.nome} adicionado!`, 'success');
+        }
+        
+        function atualizarCarrinho() {
+            const tableBody = document.getElementById('cartTableBody');
+            const emptyState = document.getElementById('emptyCartState');
+            const totalItensEl = document.getElementById('totalItens');
+            
+            if (carrinho.length === 0) {
+                tableBody.innerHTML = '';
+                emptyState.style.display = 'block';
+                totalItensEl.textContent = '0 itens';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            let html = '';
+            carrinho.forEach((item, index) => {
+                html += `
+                    <tr>
+                        <td class="produto-info">
+                            <div style="font-weight: bold;">${item.nome}</div>
+                            <div style="font-size: 0.9rem; color: #666;">Cód: ${item.codigo}</div>
+                        </td>
+                        <td class="preco">R$ ${item.preco.toFixed(2)}</td>
+                        <td>
+                            <div class="qtd-controls">
+                                <button class="qtd-btn" onclick="alterarQuantidade(${index}, -1)">-</button>
+                                <span class="qtd-value">${item.quantidade}</span>
+                                <button class="qtd-btn" onclick="alterarQuantidade(${index}, 1)">+</button>
+                            </div>
+                        </td>
+                        <td class="total">R$ ${item.total.toFixed(2)}</td>
+                        <td>
+                            <button class="btn-remover" onclick="removerItem(${index})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tableBody.innerHTML = html;
+            
+            const totalQtd = carrinho.reduce((sum, item) => sum + item.quantidade, 0);
+            totalItensEl.textContent = `${totalQtd} ${totalQtd === 1 ? 'item' : 'itens'}`;
+        }
+        
+        function alterarQuantidade(index, delta) {
+            const item = carrinho[index];
+            const novaQuantidade = item.quantidade + delta;
+            
+            if (novaQuantidade < 1) {
+                removerItem(index);
+                return;
+            }
+            
+            const produto = produtos.find(p => p.id == item.id);
+            if (produto && novaQuantidade > produto.estoque) {
+                mostrarMensagem(`Estoque insuficiente! Disponível: ${produto.estoque}`, 'error');
+                return;
+            }
+            
+            item.quantidade = novaQuantidade;
+            item.total = item.quantidade * item.preco;
+            
+            atualizarCarrinho();
+            calcularTotais();
+        }
+        
+        function removerItem(index) {
+            if (confirm('Remover este produto do carrinho?')) {
+                carrinho.splice(index, 1);
+                atualizarCarrinho();
+                calcularTotais();
+                mostrarMensagem('Produto removido!', 'warning');
+            }
+        }
+        
+        function limparCarrinho() {
+            if (carrinho.length === 0) {
+                mostrarMensagem('Carrinho já está vazio!', 'info');
+                return;
+            }
+            
+            if (confirm('Limpar todo o carrinho?')) {
+                carrinho = [];
+                desconto = 0;
+                document.getElementById('valorDesconto').value = '0';
+                document.getElementById('descontoRow').style.display = 'none';
+                document.getElementById('descontoSection').style.display = 'none';
+                atualizarCarrinho();
+                calcularTotais();
+                mostrarMensagem('Carrinho limpo!', 'warning');
+                document.getElementById('searchProductInput').focus();
+            }
+        }
+        
+        function calcularTotais() {
+            subtotal = carrinho.reduce((sum, item) => sum + item.total, 0);
+            total = subtotal - desconto;
+            if (total < 0) total = 0;
+            
+            // Atualizar interface
+            document.getElementById('subtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+            document.getElementById('totalVenda').textContent = `R$ ${total.toFixed(2)}`;
+            document.getElementById('totalFinalizar').textContent = `R$ ${total.toFixed(2)}`;
+            
+            // Atualizar desconto se houver
+            if (desconto > 0) {
+                document.getElementById('desconto').textContent = `- R$ ${desconto.toFixed(2)}`;
+                document.getElementById('descontoRow').style.display = 'flex';
+            } else {
+                document.getElementById('descontoRow').style.display = 'none';
+            }
+            
+            // Calcular troco se for dinheiro
+            if (formaPagamento === 'dinheiro') {
+                calcularTroco();
+            }
+        }
+        
+        // FUNÇÕES DE DESCONTO
+        function abrirDesconto() {
+            document.getElementById('descontoSection').style.display = 'block';
+            document.getElementById('valorDesconto').focus();
+            document.getElementById('valorDesconto').select();
+        }
+        
+        function fecharDesconto() {
+            document.getElementById('descontoSection').style.display = 'none';
+            document.getElementById('searchProductInput').focus();
+        }
+        
+        function aplicarDesconto() {
+            const input = document.getElementById('valorDesconto');
+            const valor = parseFloat(input.value) || 0;
+            const tipo = document.querySelector('input[name="tipoDesconto"]:checked').value;
+            
+            if (valor <= 0) {
+                mostrarMensagem('Digite um valor válido!', 'error');
+                return;
+            }
+            
+            if (tipo === 'percentual') {
+                if (valor > 100) {
+                    mostrarMensagem('Máximo 100%!', 'error');
+                    return;
+                }
+                desconto = subtotal * (valor / 100);
+                mostrarMensagem(`Desconto de ${valor}% aplicado!`, 'success');
+            } else {
+                if (valor > subtotal) {
+                    mostrarMensagem(`Máximo R$ ${subtotal.toFixed(2)}!`, 'error');
+                    return;
+                }
+                desconto = valor;
+                mostrarMensagem(`Desconto de R$ ${valor.toFixed(2)} aplicado!`, 'success');
+            }
+            
+            calcularTotais();
+            fecharDesconto();
+        }
+        
+        // FUNÇÕES DE PAGAMENTO
+        function selecionarPagamento(forma) {
+            formaPagamento = forma;
+            
+            // Atualizar botões
+            document.querySelectorAll('.payment-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Ativar o botão correspondente
+            const botoes = document.querySelectorAll('.payment-btn');
+            for (let btn of botoes) {
+                if (btn.textContent.includes(forma.toUpperCase())) {
+                    btn.classList.add('active');
+                    break;
+                }
+            }
+            
+            // Mostrar/ocultar campos de dinheiro
+            const valorRecebidoSection = document.getElementById('valorRecebidoSection');
+            const trocoSection = document.getElementById('trocoSection');
+            
+            if (forma === 'dinheiro') {
+                valorRecebidoSection.classList.add('show');
+                trocoSection.classList.add('show');
+                document.getElementById('valorRecebido').focus();
+                calcularTroco();
+            } else {
+                valorRecebidoSection.classList.remove('show');
+                trocoSection.classList.remove('show');
+                valorRecebido = total;
+                troco = 0;
+                document.getElementById('troco').textContent = 'R$ 0,00';
+            }
+            
+            mostrarMensagem(`Pagamento: ${forma.toUpperCase()} selecionado`, 'success');
+        }
+        
+        function calcularTroco() {
+            if (formaPagamento !== 'dinheiro') return;
+            
+            const input = document.getElementById('valorRecebido');
+            valorRecebido = parseFloat(input.value) || 0;
+            troco = valorRecebido - total;
+            
+            const trocoEl = document.getElementById('troco');
+            if (troco >= 0) {
+                trocoEl.textContent = `R$ ${troco.toFixed(2)}`;
+                trocoEl.style.color = '#27ae60';
+            } else {
+                trocoEl.textContent = `R$ ${Math.abs(troco).toFixed(2)}`;
+                trocoEl.style.color = '#e74c3c';
+            }
+        }
+        
+        // FINALIZAR VENDA
+        function finalizarVenda() {
+            if (carrinho.length === 0) {
+                mostrarMensagem('Carrinho vazio!', 'error');
+                document.getElementById('searchProductInput').focus();
+                return;
+            }
+            
+            // Verificar pagamento em dinheiro
+            if (formaPagamento === 'dinheiro') {
+                const input = document.getElementById('valorRecebido');
+                valorRecebido = parseFloat(input.value) || 0;
+                
+                if (valorRecebido < total) {
+                    const falta = total - valorRecebido;
+                    mostrarMensagem(`Valor insuficiente! Faltam R$ ${falta.toFixed(2)}`, 'error');
+                    document.getElementById('valorRecebido').focus();
+                    document.getElementById('valorRecebido').select();
+                    return;
+                }
+                
+                troco = valorRecebido - total;
+            } else {
+                valorRecebido = total;
+                troco = 0;
+            }
+            
+            // Criar mensagem de confirmação
+            let msg = `FINALIZAR VENDA?\n\n`;
+            msg += `ITENS: ${carrinho.reduce((sum, item) => sum + item.quantidade, 0)}\n`;
+            msg += `SUBTOTAL: R$ ${subtotal.toFixed(2)}\n`;
+            
+            if (desconto > 0) {
+                msg += `DESCONTO: R$ ${desconto.toFixed(2)}\n`;
+            }
+            
+            msg += `TOTAL: R$ ${total.toFixed(2)}\n`;
+            msg += `PAGAMENTO: ${formaPagamento.toUpperCase()}\n`;
+            
+            if (formaPagamento === 'dinheiro') {
+                msg += `RECEBIDO: R$ ${valorRecebido.toFixed(2)}\n`;
+                msg += `TROCO: R$ ${troco.toFixed(2)}\n`;
+            }
+            
+            msg += `\nConfirmar venda?`;
+            
+            if (!confirm(msg)) {
+                console.log('Venda cancelada pelo usuário');
+                return;
+            }
+            
+            try {
+                // Atualizar estoque
+                carrinho.forEach(item => {
+                    const produtoIndex = produtos.findIndex(p => p.id == item.id);
+                    if (produtoIndex !== -1) {
+                        produtos[produtoIndex].estoque -= item.quantidade;
+                        if (produtos[produtoIndex].estoque < 0) {
+                            produtos[produtoIndex].estoque = 0;
+                        }
+                    }
+                });
+                
+                // Salvar produtos atualizados
+                localStorage.setItem('pdv_produtos', JSON.stringify(produtos));
+                
+                // Gerar número da venda
+                const hoje = new Date();
+                const numeroVenda = `${hoje.getFullYear()}${String(hoje.getMonth()+1).padStart(2,'0')}${String(hoje.getDate()).padStart(2,'0')}-${String(Math.floor(Math.random()*9999)).padStart(4,'0')}`;
+                
+                // Criar objeto venda
+                const venda = {
+                    numero: numeroVenda,
+                    data: new Date().toISOString(),
+                    itens: carrinho.map(item => ({
+                        id: item.id,
+                        codigo: item.codigo,
+                        nome: item.nome,
+                        quantidade: item.quantidade,
+                        preco: item.preco,
+                        total: item.total
+                    })),
+                    subtotal: subtotal,
+                    desconto: desconto,
+                    total: total,
+                    formaPagamento: formaPagamento,
+                    valorRecebido: valorRecebido,
+                    troco: troco
+                };
+                
+                // Salvar venda
+                let vendas = JSON.parse(localStorage.getItem('pdv_vendas') || '[]');
+                vendas.push(venda);
+                localStorage.setItem('pdv_vendas', JSON.stringify(vendas));
+                
+                // Mostrar cupom
+                mostrarCupom(numeroVenda);
+                
+                // Limpar tudo
+                carrinho = [];
+                desconto = 0;
+                document.getElementById('valorDesconto').value = '0';
+                document.getElementById('valorRecebido').value = '0';
+                document.getElementById('descontoRow').style.display = 'none';
+                document.getElementById('descontoSection').style.display = 'none';
+                atualizarCarrinho();
+                calcularTotais();
+                document.getElementById('searchProductInput').focus();
+                
+                mostrarMensagem(`VENDA #${numeroVenda} FINALIZADA!`, 'success');
+                
+            } catch (error) {
+                console.error('Erro:', error);
+                mostrarMensagem('ERRO AO FINALIZAR VENDA!', 'error');
+            }
+        }
+        
+        function mostrarCupom(numeroVenda) {
+            // Implementar cupom fiscal aqui
+            // Pode ser similar ao anterior
+            console.log('Cupom fiscal gerado:', numeroVenda);
+        }
+        
+        function mostrarMensagem(texto, tipo = 'info') {
+            // Remover mensagens antigas
+            const mensagensAntigas = document.querySelectorAll('.mensagem');
+            mensagensAntigas.forEach(msg => {
+                msg.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => msg.remove(), 300);
+            });
+            
+            // Criar nova mensagem
+            const mensagem = document.createElement('div');
+            mensagem.className = `mensagem mensagem-${tipo}`;
+            mensagem.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i class="fas ${tipo === 'success' ? 'fa-check-circle' : tipo === 'error' ? 'fa-exclamation-circle' : tipo === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}"></i>
+                    <span>${texto}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(mensagem);
+            
+            // Remover após 3 segundos
+            setTimeout(() => {
+                if (mensagem.parentElement) {
+                    mensagem.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => mensagem.remove(), 300);
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

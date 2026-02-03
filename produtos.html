@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciamento de Produtos - Sistema PDV</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/produtos.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-boxes"></i>
+                <h1>Gerenciamento de Produtos</h1>
+                <span class="status" id="statusProdutos">
+                    <i class="fas fa-database"></i> Carregando...
+                </span>
+            </div>
+            <div class="produtos-controls">
+                <button class="btn btn-primary" onclick="abrirModalProduto()">
+                    <i class="fas fa-plus-circle"></i> Novo Produto
+                </button>
+                <button class="btn btn-secondary" onclick="importarProdutos()">
+                    <i class="fas fa-file-import"></i> Importar
+                </button>
+                <button class="btn btn-warning" onclick="exportarProdutos()">
+                    <i class="fas fa-file-export"></i> Exportar
+                </button>
+                <button class="btn btn-danger" onclick="limparEstoque()">
+                    <i class="fas fa-trash-alt"></i> Limpar Estoque
+                </button>
+            </div>
+        </header>
+
+        <!-- Área Principal -->
+        <main class="produtos-main">
+            <!-- Painel de Filtros -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Filtros e Busca</h3>
+                </div>
+                <div class="card-body">
+                    <div class="filtros-container">
+                        <div class="filtro-grupo">
+                            <div class="input-group">
+                                <input type="text" 
+                                       id="buscaProdutos" 
+                                       class="form-control" 
+                                       placeholder="Buscar por código, nome ou descrição..."
+                                       onkeyup="filtrarProdutos()">
+                                <button class="btn btn-primary" onclick="filtrarProdutos()">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="filtro-grupo">
+                            <label>Categoria:</label>
+                            <select id="filtroCategoria" class="form-control" onchange="filtrarProdutos()">
+                                <option value="">Todas as categorias</option>
+                                <!-- Categorias serão carregadas dinamicamente -->
+                            </select>
+                        </div>
+                        
+                        <div class="filtro-grupo">
+                            <label>Status:</label>
+                            <select id="filtroStatus" class="form-control" onchange="filtrarProdutos()">
+                                <option value="">Todos</option>
+                                <option value="ativo">Ativos</option>
+                                <option value="inativo">Inativos</option>
+                                <option value="baixo_estoque">Baixo Estoque</option>
+                                <option value="sem_estoque">Sem Estoque</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filtro-grupo">
+                            <label>Ordenar por:</label>
+                            <select id="ordenarPor" class="form-control" onchange="filtrarProdutos()">
+                                <option value="nome">Nome (A-Z)</option>
+                                <option value="nome_desc">Nome (Z-A)</option>
+                                <option value="codigo">Código</option>
+                                <option value="estoque_asc">Estoque (Baixo-Alto)</option>
+                                <option value="estoque_desc">Estoque (Alto-Baixo)</option>
+                                <option value="preco_asc">Preço (Baixo-Alto)</option>
+                                <option value="preco_desc">Preço (Alto-Baixo)</option>
+                                <option value="data_cadastro">Data Cadastro (Recente)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Produtos -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>Produtos Cadastrados</h3>
+                    <div class="contador-produtos">
+                        <span id="totalProdutosLista">0 produtos</span>
+                        <span id="produtosAtivos">0 ativos</span>
+                        <span id="produtosBaixoEstoque">0 com baixo estoque</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-container">
+                        <table id="tabelaProdutos">
+                            <thead>
+                                <tr>
+                                    <th width="50">#</th>
+                                    <th width="100">Código</th>
+                                    <th>Produto</th>
+                                    <th width="100">Categoria</th>
+                                    <th width="120">Estoque</th>
+                                    <th width="120">Preço Venda</th>
+                                    <th width="120">Preço Custo</th>
+                                    <th width="80">Status</th>
+                                    <th width="150">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="corpoTabelaProdutos">
+                                <!-- Produtos serão carregados aqui -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="paginacao" id="paginacaoProdutos">
+                        <!-- Paginação será gerada aqui -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estatísticas -->
+            <div class="row">
+                <div class="col-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Resumo do Estoque</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="estatistica-item">
+                                <div class="estatistica-label">Valor Total em Estoque</div>
+                                <div class="estatistica-valor" id="valorTotalEstoque">R$ 0,00</div>
+                            </div>
+                            <div class="estatistica-item">
+                                <div class="estatistica-label">Custo Total</div>
+                                <div class="estatistica-valor" id="custoTotalEstoque">R$ 0,00</div>
+                            </div>
+                            <div class="estatistica-item">
+                                <div class="estatistica-label">Lucro Potencial</div>
+                                <div class="estatistica-valor" id="lucroPotencial">R$ 0,00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Distribuição por Categoria</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="grafico-categorias" id="graficoCategorias">
+                                <!-- Gráfico será gerado aqui -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-4">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Ações em Massa</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="acoes-massa">
+                                <button class="btn btn-sm btn-outline" onclick="ajustarPrecos()">
+                                    <i class="fas fa-percentage"></i> Ajustar Preços
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="atualizarEstoque()">
+                                    <i class="fas fa-boxes"></i> Atualizar Estoque
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="inativarProdutos()">
+                                    <i class="fas fa-ban"></i> Inativar Selecionados
+                                </button>
+                                <button class="btn btn-sm btn-outline" onclick="exportarCatalogo()">
+                                    <i class="fas fa-file-pdf"></i> Exportar Catálogo
+                                </button>
+                            </div>
+                            
+                            <div class="form-group" style="margin-top: 15px;">
+                                <label>Selecionar todos:</label>
+                                <input type="checkbox" id="selecionarTodos" onchange="selecionarTodosProdutos()">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Rodapé -->
+        <footer class="footer">
+            <div class="info-estoque">
+                <span class="info-item">
+                    <i class="fas fa-box"></i>
+                    <span>Produtos cadastrados: <strong id="totalProdutosFooter">0</strong></span>
+                </span>
+                <span class="info-item">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span>Baixo estoque: <strong id="baixoEstoqueFooter">0</strong></span>
+                </span>
+                <span class="info-item">
+                    <i class="fas fa-ban"></i>
+                    <span>Inativos: <strong id="inativosFooter">0</strong></span>
+                </span>
+            </div>
+            <div class="ultima-atualizacao">
+                <i class="fas fa-sync-alt"></i>
+                Última atualização: <span id="ultimaAtualizacaoProdutos">--:--</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Produto -->
+    <div class="modal" id="modalProduto">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="tituloModalProduto">Novo Produto</h3>
+                <button class="btn-close" onclick="fecharModalProduto()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="formProduto" onsubmit="salvarProduto(event)">
+                    <input type="hidden" id="produtoId">
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="produtoCodigo">Código *</label>
+                                <input type="text" id="produtoCodigo" class="form-control" required>
+                                <small class="form-text">Código único do produto</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="produtoNome">Nome do Produto *</label>
+                                <input type="text" id="produtoNome" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group">
+                                <label for="produtoDescricao">Descrição</label>
+                                <textarea id="produtoDescricao" class="form-control" rows="2"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoCategoria">Categoria</label>
+                                <select id="produtoCategoria" class="form-control">
+                                    <option value="">Selecione...</option>
+                                    <!-- Categorias serão carregadas aqui -->
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoUnidade">Unidade de Medida</label>
+                                <select id="produtoUnidade" class="form-control">
+                                    <option value="un">Unidade (un)</option>
+                                    <option value="kg">Quilograma (kg)</option>
+                                    <option value="g">Grama (g)</option>
+                                    <option value="lt">Litro (lt)</option>
+                                    <option value="ml">Mililitro (ml)</option>
+                                    <option value="cx">Caixa (cx)</option>
+                                    <option value="pct">Pacote (pct)</option>
+                                    <option value="dz">Dúzia (dz)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoCodigoBarras">Código de Barras (EAN)</label>
+                                <input type="text" id="produtoCodigoBarras" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoEstoque">Estoque Atual</label>
+                                <input type="number" id="produtoEstoque" class="form-control" step="0.01" min="0" value="0">
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoPrecoCusto">Preço de Custo</label>
+                                <input type="number" id="produtoPrecoCusto" class="form-control" step="0.01" min="0" value="0">
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoPrecoVenda">Preço de Venda *</label>
+                                <input type="number" id="produtoPrecoVenda" class="form-control" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoEstoqueMinimo">Estoque Mínimo</label>
+                                <input type="number" id="produtoEstoqueMinimo" class="form-control" step="0.01" min="0" value="10">
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoEstoqueMaximo">Estoque Máximo</label>
+                                <input type="number" id="produtoEstoqueMaximo" class="form-control" step="0.01" min="0">
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="form-group">
+                                <label for="produtoMargem">Margem de Lucro (%)</label>
+                                <input type="number" id="produtoMargem" class="form-control" step="0.01" min="0" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="produtoFornecedor">Fornecedor</label>
+                                <input type="text" id="produtoFornecedor" class="form-control">
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="produtoLocalizacao">Localização no Estoque</label>
+                                <input type="text" id="produtoLocalizacao" class="form-control" placeholder="Ex: Prateleira A3">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="form-group form-check">
+                                <input type="checkbox" id="produtoAtivo" class="form-check-input" checked>
+                                <label for="produtoAtivo" class="form-check-label">Produto Ativo</label>
+                            </div>
+                            <div class="form-group form-check">
+                                <input type="checkbox" id="produtoControlaEstoque" class="form-check-input" checked>
+                                <label for="produtoControlaEstoque" class="form-check-label">Controlar Estoque</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="fecharModalProduto()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Produto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Movimentação -->
+    <div class="modal" id="modalMovimentacao">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Movimentação de Estoque</h3>
+                <button class="btn-close" onclick="fecharModalMovimentacao()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="formMovimentacao" onsubmit="registrarMovimentacao(event)">
+                    <input type="hidden" id="movProdutoId">
+                    <input type="hidden" id="movProdutoNome">
+                    
+                    <div class="form-group">
+                        <label>Produto:</label>
+                        <p class="form-control-static" id="movProdutoInfo"></p>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="movTipo">Tipo de Movimentação *</label>
+                        <select id="movTipo" class="form-control" required>
+                            <option value="">Selecione...</option>
+                            <option value="ENTRADA">Entrada (Compra/Devolução)</option>
+                            <option value="SAIDA">Saída (Venda/Perda)</option>
+                            <option value="AJUSTE">Ajuste de Estoque</option>
+                            <option value="TRANSFERENCIA">Transferência</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="movQuantidade">Quantidade *</label>
+                        <input type="number" id="movQuantidade" class="form-control" step="0.01" required>
+                        <small class="form-text">Use positivo para entrada e negativo para saída</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="movMotivo">Motivo/Observação</label>
+                        <textarea id="movMotivo" class="form-control" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="movUsuario">Responsável</label>
+                        <input type="text" id="movUsuario" class="form-control" value="admin" readonly>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" onclick="fecharModalMovimentacao()">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check-circle"></i> Registrar Movimentação
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/database.js"></script>
+    <script src="js/produtos.js"></script>
+</body>
+</html>
